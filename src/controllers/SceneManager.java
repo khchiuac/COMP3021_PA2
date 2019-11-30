@@ -9,6 +9,8 @@ import views.panes.*;
 
 import java.util.Map;
 
+import static controllers.ResourceLoader.getResource;
+
 /**
  * Singleton class for managing scenes.
  */
@@ -63,6 +65,9 @@ public class SceneManager {
 
     private SceneManager() {
         // TODO: Add CSS styles to every scene
+        for (Scene currentScene: scenes.values()) {
+            currentScene.getStylesheets().add(getResource("assets/styles/styles.css"));
+        }
     }
 
     /**
@@ -101,6 +106,10 @@ public class SceneManager {
      */
     public void showPane(@NotNull final Class<? extends GamePane> pane) {
         // TODO
+        if (scenes.containsValue(pane)) { // when pane is known
+            showScene(scenes.get(pane));// show the corresponding scene
+        }
+        else throw new IllegalArgumentException("pane is unknown");
     }
 
     /**

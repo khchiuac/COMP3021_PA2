@@ -2,9 +2,8 @@ package io;
 
 import org.jetbrains.annotations.NotNull;
 
-import java.io.BufferedWriter;
-import java.io.IOException;
-import java.io.PrintWriter;
+import java.io.*;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
@@ -25,10 +24,49 @@ public class Serializer {
     /**
      * Serializes a {@link GameProperties} object and saves it into a file.
      *
-     * @param prop {@link GameProperties} objeect to serialize and save.
+     * @param prop {@link GameProperties} object to serialize and save.
      * @throws IOException if an I/O exception has occurred.
      */
     public void serializeGameProp(@NotNull final GameProperties prop) throws IOException {
         // TODO
+        try {
+            BufferedWriter writer = Files.newBufferedWriter(path); // create the BufferedWriter
+
+            // write the rows in GameProperty
+            writer.write("# rows\n");
+            writer.write(String.valueOf(prop.rows));
+            writer.write("\n\n");
+
+            // write the cols in GameProperty
+            writer.write("# cols\n");
+            writer.write(String.valueOf(prop.cols));
+            writer.write("\n\n");
+
+            // write the delays in GameProperty
+            writer.write("# delay before first flow\n");
+            writer.write(String.valueOf(prop.delay));
+            writer.write("\n\n");
+
+            // write the map in GameProperty
+            writer.write("# map");
+            for (int i=0; i<prop.rows; ++i) { // write row by row
+                for (int j=0; j<prop.cols; ++j) {
+                    writer.write(prop.cells[i][j].toSingleChar());
+                }
+                writer.write("\n");
+            }
+            writer.write("\n");
+
+            // write the pipes list in GameProperty
+            writer.write("# optional: list of pipes to start with\n");
+            writer.write("# TR: Top-Right, TL: Top-Left, BL: Bottom-Left, BR: Bottom-Right, CR: Cross\n");
+            for (int i=0; i<prop.pipes.size(); ++i) {
+                writer.write(prop.pipes.get(i).toSerializedRep());
+                if (i!=prop.pipes.size()) writer.write(", ");
+            }
+        }
+        catch (IOException ex) { // throw IOException
+            throw ex;
+        }
     }
 }

@@ -3,6 +3,8 @@ package controllers;
 import models.exceptions.ResourceNotFoundException;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.File;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -19,7 +21,8 @@ public class ResourceLoader {
 
     static {
         // TODO: Initialize RES_PATH
-        RES_PATH = null;
+        RES_PATH = Paths.get("resources"); // resource is a folder
+        //RES_PATH = null;
     }
 
     /**
@@ -32,6 +35,8 @@ public class ResourceLoader {
     @NotNull
     public static String getResource(@NotNull final String relativePath) {
         // TODO
-        return null;
+        Path absolutePath = Paths.get(RES_PATH.toString(), relativePath);
+        if (Files.exists(absolutePath)) return absolutePath.toString(); // the file can be found
+        else throw new ResourceNotFoundException("File cannot be found under the resource directory."); // the file can't be found
     }
 }

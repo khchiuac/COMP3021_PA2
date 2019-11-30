@@ -106,7 +106,7 @@ public class LevelManager {
     @NotNull
     public Path getCurrentLevelPath() {
         // TODO
-        return Paths.get(mapDirectory.toString(), curLevelNameProperty.get());// full path to the currently selected level = mapDirectory + current file name
+        return Paths.get(mapDirectory.toString(), curLevelNameProperty.get()).toAbsolutePath();// full path to the currently selected level = mapDirectory + current file name
         // return null;
     }
 

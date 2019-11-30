@@ -71,10 +71,9 @@ public class AudioManager {
             MediaPlayer mediaPlayer = new MediaPlayer(sound); // create a new MediaPlayer object
             soundPool.add(mediaPlayer); // add it to soundPool
             mediaPlayer.play(); // play
-            mediaPlayer.setOnEndOfMedia(()->{
-                //soundPool.remove(mediaPlayer);
-                mediaPlayer.dispose(); // call back for dispose when finish playing
-            });
+            //soundPool.remove(mediaPlayer);
+            // call back for dispose when finish playing
+            mediaPlayer.setOnEndOfMedia(mediaPlayer::dispose);
         }
         else return; // disabled, simply return
     }

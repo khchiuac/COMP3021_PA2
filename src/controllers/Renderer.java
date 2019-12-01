@@ -1,9 +1,11 @@
 package controllers;
 
+import javafx.application.Platform;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.transform.Rotate;
+import models.Config;
 import models.map.cells.Cell;
 import models.pipes.Pipe;
 import org.jetbrains.annotations.NotNull;
@@ -85,6 +87,18 @@ public class Renderer {
      */
     public static void renderMap(@NotNull Canvas canvas, @NotNull Cell[][] map) {
         // TODO
+        int numRows = map.length; // number of rows
+        int numCols = map[0].length; // number of cols
+        canvas = new Canvas(numCols*TILE_SIZE, numRows*TILE_SIZE); // may not be needed
+        GraphicsContext gc = canvas.getGraphicsContext2D();
+        for (int i=0; i<numRows; ++i) {
+            for (int j=0; j<numCols; ++j) {
+                Image currentImage = map[i][j].getImageRep().image;
+                float currentRotate = map[i][j].getImageRep().rotation;
+                // draw the image with totation
+                drawRotatedImage(gc, currentImage, currentRotate, j*TILE_SIZE, i*TILE_SIZE);
+            }
+        }
     }
 
     /**
@@ -95,5 +109,14 @@ public class Renderer {
      */
     public static void renderQueue(@NotNull Canvas canvas, @NotNull List<Pipe> pipeQueue) {
         // TODO
+        int numPipes = pipeQueue.size();
+        canvas = new Canvas(numPipes*TILE_SIZE, TILE_SIZE); // may not be needed
+        GraphicsContext gc = canvas.getGraphicsContext2D();
+        for (int i=0; i<numPipes; ++i) {
+            Image currentImage = pipeQueue.get(i).getImageRep().image;
+            float currentRotate = pipeQueue.get(i).getImageRep().rotation;
+            // draw the image with rotation
+            drawRotatedImage(gc, currentImage, currentRotate, i*TILE_SIZE, 0);
+        }
     }
 }

@@ -38,12 +38,17 @@ public class NumberTextField extends TextField {
      */
     private boolean validate(@NotNull String text) {
         // TODO
-        try {
-            Integer.parseInt(text);
-        } catch (Exception ex) {
-            return false;
+        if (text.isEmpty()) {
+            return true;
         }
-        return true;
+        else {
+            try {
+                Integer.parseInt(text);
+                return true;
+            } catch (Exception ex) {
+                return false;
+            }
+        }
     }
 
     /**
@@ -52,7 +57,7 @@ public class NumberTextField extends TextField {
      */
     public int getValue() {
         // TODO
-        String value = getText();
+        String value = getCharacters().toString();
         if (validate(value)) return Integer.parseInt(value);
         else throw new NumberFormatException("Text can't be parsed into an integer");
         //return 0;

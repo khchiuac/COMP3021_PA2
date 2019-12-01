@@ -70,6 +70,21 @@ public class LevelEditorCanvas extends Canvas {
      */
     private void resetMap(int rows, int cols, int delay) {
         // TODO
+        // get a new Game Property with rows, cols and delay
+        gameProp = new GameProperties(rows, cols);
+        gameProp.delay = delay;
+        for (int i=0; i<rows; ++i) {
+            for (int j=0; j<cols; ++j) {
+                if (i==0 || i==rows-1 || j==0 || j==cols-1) { // walls on the boundary
+                    gameProp.cells[i][j] = new Wall(new Coordinate(i,j));
+                }
+                else { // empty fillable cells
+                    gameProp.cells[i][j] = new FillableCell(new Coordinate(i,j));
+                }
+            }
+        }
+        // render the canvas
+        renderCanvas();
     }
 
     /**

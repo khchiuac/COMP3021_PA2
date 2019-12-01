@@ -101,8 +101,8 @@ public class FlowTimer {
      */
     FlowTimer(int initialValue) {
         // TODO
-        currentValue.set(initialValue); // set the current value to initial value
-        registerTickCallback(()->{currentValue.set(currentValue.get()-1);}); // register a callback to decrement current value on flow
+        currentValue.set(-initialValue); // set the current value to initial value
+        registerTickCallback(()->{currentValue.set(currentValue.get()+1);}); // register a callback to increment current value on flow
     }
 
     /**
@@ -137,10 +137,12 @@ public class FlowTimer {
         TimerTask incrementTicks = new TimerTask() {
             @Override
             public void run() {
-                ++ticksElapsed;
-                onTickCallbacks.forEach(r->Platform.runLater(r)); // run for every tick down in one second
-                if (currentValue.get()==0 && ticksElapsed%5==0) { // every 5 seconds after delay is reached
-                    onFlowCallbacks.forEach(r->Platform.runLater(r)); // flow every 5 seconds
+                onTickCallbacks.forEach(Platform::runLater); // run for every tick down in one second
+                if (distance()>=0) {
+                    ++ticksElapsed;
+                    if (ticksElapsed%defaultFlowDuration==0) {
+                        onFlowCallbacks.forEach(Platform::runLater); // flow every defaultFlowDuration after delay is reached
+                    }
                 }
             }
         };

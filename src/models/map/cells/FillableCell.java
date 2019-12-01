@@ -70,7 +70,14 @@ public class FillableCell extends Cell implements MapElement {
     @Override
     public Renderer.CellImage getImageRep() {
         // TODO
-        return null;
+        if (this.getPipe().isPresent()) { // when the cell is not empty, return the image representation of the pipe
+
+            return pipe.getImageRep();
+        }
+        else { // return empty cell when the cell is empty
+            return new Renderer.CellImage(IMAGE, 0);
+        }
+        // return null;
     }
 
     @NotNull

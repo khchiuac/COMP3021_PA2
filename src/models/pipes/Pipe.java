@@ -157,6 +157,22 @@ public class Pipe implements MapElement {
          */
         @NotNull Renderer.CellImage getCellImage(boolean isFilled) {
             // TODO
+            switch(rep) {
+                case "HZ": // horizontal
+                    return new Renderer.CellImage(isFilled?STRAIGHT_FILLED:STRAIGHT_UNFILLED, 90);
+                case "VT": // vertical
+                    return new Renderer.CellImage(isFilled?STRAIGHT_FILLED:STRAIGHT_UNFILLED, 0);
+                case "TL": // top-left
+                    return new Renderer.CellImage(isFilled?CORNER_FILLED:CORNER_UNFILLED, 0);
+                case "TR": // top-right
+                    return new Renderer.CellImage(isFilled?CORNER_FILLED:CORNER_UNFILLED, 90);
+                case "BL": // bottom left
+                    return new Renderer.CellImage(isFilled?CORNER_FILLED:CORNER_UNFILLED, 270);
+                case "BR": // bottom-right
+                    return new Renderer.CellImage(isFilled?CORNER_FILLED:CORNER_UNFILLED, 180);
+                case "CR": // cross
+                    return new Renderer.CellImage(isFilled?CROSS_FILLED:CROSS_UNFILLED, 0);
+            }
             return null;
         }
     }

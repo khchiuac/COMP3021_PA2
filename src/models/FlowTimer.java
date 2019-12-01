@@ -1,5 +1,6 @@
 package models;
 
+import javafx.application.Platform;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import org.jetbrains.annotations.NotNull;
@@ -100,6 +101,8 @@ public class FlowTimer {
      */
     FlowTimer(int initialValue) {
         // TODO
+        currentValue.set(initialValue); // set the current value to initial value
+        registerTickCallback(()->{currentValue.set(currentValue.get()-1);}); // register a callback to decrement current value on flow
     }
 
     /**
@@ -130,6 +133,18 @@ public class FlowTimer {
      */
     void start() {
         // TODO
+        ticksElapsed = 0;
+        TimerTask incrementTicks = new TimerTask() {
+            @Override
+            public void run() {
+                ++ticksElapsed;
+                onTickCallbacks.forEach(r->Platform.runLater(r)); // run for every tick down in one second
+                if (currentValue.get()==0 && ticksElapsed%5==0) { // every 5 seconds after delay is reached
+                    onFlowCallbacks.forEach(r->Platform.runLater(r)); // flow every 5 seconds
+                }
+            }
+        };
+        flowTimer.scheduleAtFixedRate(incrementTicks, 1000, 1000);
     }
 
     /**
@@ -137,6 +152,7 @@ public class FlowTimer {
      */
     void stop() {
         // TODO
+        flowTimer.cancel();
     }
 
     /**

@@ -78,7 +78,19 @@ public class TerminationCell extends Cell {
     @Override
     public Renderer.CellImage getImageRep() {
         // TODO
-        return null;
+        Image returnedImg = isFilled?FILLED_IMG:UNFILLED_IMG;
+        switch (pointingTo) {
+            case UP:
+                return new Renderer.CellImage(returnedImg, 0);
+            case DOWN:
+                return new Renderer.CellImage(returnedImg, 180);
+            case LEFT:
+                return new Renderer.CellImage(returnedImg, 270);
+            case RIGHT:
+                return new Renderer.CellImage(returnedImg, 90);
+        }
+        throw new IllegalStateException("Invalid pointingTo value!");
+        // return null;
     }
 
     @NotNull

@@ -438,6 +438,8 @@ public class Map {
      */
     public void fillAll() {
         // TODO
+        int maximumDIstance = rows*cols;
+        fillTiles(maximumDIstance);
     }
 
     /**

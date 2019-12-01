@@ -10,6 +10,7 @@ import views.panes.*;
 import java.util.Map;
 
 import static controllers.ResourceLoader.getResource;
+import static models.Config.CSS_STYLES_PATH;
 
 /**
  * Singleton class for managing scenes.
@@ -66,7 +67,7 @@ public class SceneManager {
     private SceneManager() {
         // TODO: Add CSS styles to every scene
         for (Scene currentScene: scenes.values()) {
-            currentScene.getStylesheets().add(getResource("assets/styles/styles.css"));
+            currentScene.getStylesheets().add(CSS_STYLES_PATH);
         }
     }
 

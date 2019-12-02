@@ -57,9 +57,9 @@ public class MainMenuPane extends GamePane {
     @Override
     void setCallbacks() {
         // TODO
-        levelSelectButton.setOnMouseClicked(e->{SceneManager.getInstance().showPane(LevelSelectPane.class);});
-        levelEditorButton.setOnMouseClicked(e->{SceneManager.getInstance().showPane(LevelEditorPane.class);});
-        settingsButton.setOnMouseClicked(e->{SceneManager.getInstance().showPane(SettingsPane.class);});
-        quitButton.setOnMouseClicked(e->{Platform.exit();});
+        levelSelectButton.setOnAction(e->{SceneManager.getInstance().showPane(LevelSelectPane.class);});
+        levelEditorButton.setOnAction(e->{SceneManager.getInstance().showPane(LevelEditorPane.class);});
+        settingsButton.setOnAction(e->{SceneManager.getInstance().showPane(SettingsPane.class);});
+        quitButton.setOnAction(e->{Platform.exit();});
     }
 }

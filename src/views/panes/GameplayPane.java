@@ -55,6 +55,11 @@ public class GameplayPane extends GamePane {
     @Override
     void connectComponents() {
         // TODO
+        canvasContainer.getChildren().add(gameplayCanvas);
+        bottomBar.getChildren().addAll(queueCanvas, quitToMenuButton);
+        setTop(topBar);
+        setCenter(canvasContainer);
+        setBottom(bottomBar);
     }
 
     /**
@@ -63,6 +68,7 @@ public class GameplayPane extends GamePane {
     @Override
     void styleComponents() {
         // TODO
+        bottomBar.getStyleClass().add("bottom-menu");
     }
 
     /**
@@ -71,6 +77,9 @@ public class GameplayPane extends GamePane {
     @Override
     void setCallbacks() {
         // TODO
+        gameplayCanvas.setOnMouseClicked(this::onCanvasClicked);
+        quitToMenuButton.setOnAction(e->{doQuitToMenuAction();});
+        setOnKeyPressed(this::onKeyPressed);
     }
 
     /**
@@ -80,6 +89,19 @@ public class GameplayPane extends GamePane {
      */
     private void onCanvasClicked(MouseEvent event) {
         // TODO
+        if (game.hasWon() || game.hasLost()) return; // do nothing when the game has ended
+        int i = (int)(event.getY()/TILE_SIZE); // row-index
+        int j = (int)(event.getX()/TILE_SIZE); // col-index
+        game.placePipe(i,j);
+        if (game.hasWon()) { // has won the game
+            AudioManager.getInstance().playSound(AudioManager.SoundRes.WIN);
+            Platform.runLater(this::createWinPopup);
+        } else {
+            AudioManager.getInstance().playSound(AudioManager.SoundRes.MOVE);
+        }
+        // render the canvas
+        game.renderMap(gameplayCanvas);
+        game.renderQueue(queueCanvas);
     }
 
     /**
@@ -89,6 +111,8 @@ public class GameplayPane extends GamePane {
      */
     private void onKeyPressed(KeyEvent event) {
         // TODO
+        if (game.hasWon() || game.hasLost()) return; // do nothing when the game has ended
+        /*else*/
     }
 
     /**
@@ -96,6 +120,16 @@ public class GameplayPane extends GamePane {
      */
     private void createWinPopup() {
         // TODO
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Confirm");
+        alert.setHeaderText("Level cleared!");
+        ButtonType buttonType1 = new ButtonType("Next Map");
+        ButtonType buttonType2 = new ButtonType("Return");
+        alert.getButtonTypes().setAll(buttonType1, buttonType2);
+        ButtonType buttonType3 = alert.showAndWait().orElseThrow(); // get the selected button
+        String str = buttonType3.getText();
+        if (str.equals("Next Map")) loadNextMap();
+        else if (str.equals("Return")) doQuitToMenu();
     }
 
     /**
@@ -103,6 +137,16 @@ public class GameplayPane extends GamePane {
      */
     private void loadNextMap() {
         // TODO
+        FXGame newGame = null; // storing the new FX Game
+        if (LevelManager.getInstance().getAndSetNextLevel()!=null) // can get the next level
+            try {
+                newGame = (new Deserializer(LevelManager.getInstance().getCurrentLevelPath())).parseFXGame();
+            } catch (FileNotFoundException ex) {
+                ex.printStackTrace();
+                newGame = null;
+            }
+        if (newGame == null) newGame = new FXGame(); // create a new game if failed to load the map
+        startGame(newGame); // start the new game
     }
 
     /**
@@ -110,6 +154,12 @@ public class GameplayPane extends GamePane {
      */
     private void createLosePopup() {
         // TODO
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Confirm");
+        alert.setHeaderText("You lose!");
+        ButtonType buttonType = new ButtonType("Return");
+        alert.getButtonTypes().setAll(buttonType);
+        if (((ButtonType)alert.showAndWait().orElseThrow()).getText().equals("Return")) doQuitToMenu();
     }
 
     /**
@@ -117,6 +167,13 @@ public class GameplayPane extends GamePane {
      */
     private void doQuitToMenuAction() {
         // TODO
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Confirm");
+        alert.setHeaderText("Return to menu?");
+        alert.setContentText("Game progress will be lost.");
+        alert.getButtonTypes().setAll(ButtonType.CANCEL, ButtonType.OK);
+        alert.showAndWait();
+        if (alert.getResult().equals(ButtonType.OK)) doQuitToMenu();
     }
 
     /**
@@ -124,6 +181,8 @@ public class GameplayPane extends GamePane {
      */
     private void doQuitToMenu() {
         // TODO
+        endGame(); // also need to end the game
+        SceneManager.getInstance().showPane(LevelSelectPane.class);
     }
 
     /**
@@ -133,6 +192,24 @@ public class GameplayPane extends GamePane {
      */
     void startGame(@NotNull FXGame game) {
         // TODO
+        if (this.game!=null) endGame(); // when originally some game is played, stop it
+        this.game = game; // reference to the game
+        // construct infoPane and add it to topBar
+        infoPane = new GameplayInfoPane(LevelManager.getInstance().getCurrentLevelProperty(), ticksElapsed, game.getNumOfSteps(), game.getNumOfUndo());
+        topBar.getChildren().add(infoPane);
+        HBox.setHgrow(infoPane, Priority.ALWAYS);
+        game.addOnTickHandler(()->Platform.runLater(()->ticksElapsed.set(ticksElapsed.get() + 1))); // add tick handler for adding ticksElapsed for every stage
+        game.addOnFlowHandler(() -> { // add flow handler
+            game.updateState();
+            game.renderMap(gameplayCanvas);
+            if (game.hasLost()) { // play sound and popup when lost the game
+                AudioManager.getInstance().playSound(AudioManager.SoundRes.LOSE);
+                Platform.runLater(this::createLosePopup);
+            }
+        });
+        game.renderMap(gameplayCanvas);
+        game.renderQueue(queueCanvas);
+        game.startCountdown(); // start the game
     }
 
     /**
@@ -140,5 +217,10 @@ public class GameplayPane extends GamePane {
      */
     private void endGame() {
         // TODO
+        game.stopCountdown();
+        ticksElapsed.set(0);
+        topBar.getChildren().remove(infoPane); // remove the infoPane and back to default
+        infoPane = null;
+        game = null;
     }
 }

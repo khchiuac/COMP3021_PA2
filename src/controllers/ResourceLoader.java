@@ -21,7 +21,9 @@ public class ResourceLoader {
 
     static {
         // TODO: Initialize RES_PATH
-        RES_PATH = Paths.get("resources"); // resource is a folder
+        Path path = Paths.get("", "resources");
+        if (!path.toFile().exists()) throw new RuntimeException("Cannot find resources directory");
+        RES_PATH = path.toAbsolutePath();
         //RES_PATH = null;
     }
 
@@ -35,8 +37,8 @@ public class ResourceLoader {
     @NotNull
     public static String getResource(@NotNull final String relativePath) {
         // TODO
-        Path absolutePath = Paths.get(RES_PATH.toString(), relativePath);
-        if (Files.exists(absolutePath)) return absolutePath.toString(); // the file can be found
-        else throw new ResourceNotFoundException("File cannot be found under the resource directory."); // the file can't be found
+        Path path = RES_PATH.resolve(relativePath);
+        if (path.toFile().exists()) return path.toAbsolutePath().toFile().toURI().toString();
+        else throw new ResourceNotFoundException("Cannot find file specified: " + relativePath);
     }
 }

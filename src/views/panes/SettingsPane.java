@@ -19,6 +19,8 @@ import views.SideMenuVBox;
 
 import java.util.Optional;
 
+import static models.Config.HEIGHT;
+
 public class SettingsPane extends GamePane {
 
     @NotNull
@@ -95,6 +97,10 @@ public class SettingsPane extends GamePane {
     @Override
     public void connectComponents() {
         // TODO
+        leftContainer.getChildren().addAll(returnButton, saveButton, rowBox, colBox, delayBox, flowBox, toggleSoundButton);
+        centerContainer.getChildren().add(infoText);
+        this.setLeft(leftContainer);
+        this.setCenter(centerContainer);
     }
 
     /**
@@ -106,6 +112,10 @@ public class SettingsPane extends GamePane {
     @Override
     void styleComponents() {
         // TODO
+        infoText.setEditable(false); // textbox not editable
+        infoText.setWrapText(true); // text wrapped aound
+        infoText.getStyleClass().add("text-area"); // apply style
+        infoText.setPrefHeight(HEIGHT); // preferred height
     }
 
     /**
@@ -114,6 +124,21 @@ public class SettingsPane extends GamePane {
     @Override
     void setCallbacks() {
         // TODO
+        returnButton.setOnAction(e->{returnToMainMenu(false);}); // don't write back when simply return
+        saveButton.setOnAction(e->{
+            validate().ifPresentOrElse(r->{ // when validate fails
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Validation Failed");
+                alert.setContentText(validate().get());
+                alert.showAndWait();
+            }, ()->{returnToMainMenu(true);});
+        });
+        toggleSoundButton.setOnAction(e->{
+            AudioManager audioManager = AudioManager.getInstance();
+            audioManager.setEnabled(!audioManager.isEnabled()); // change enabled/disabled of audio
+            fillValues(); // set to default
+        });
     }
 
     /**
@@ -121,6 +146,18 @@ public class SettingsPane extends GamePane {
      */
     private void fillValues() {
         // TODO
+        toggleSoundButton.setText("Sound FX: "+((AudioManager.getInstance().isEnabled())?"Enabled":"Disabled"));
+        rowsField.clear();
+        rowsField.replaceSelection(String.valueOf(FXGame.getDefaultRows()));
+        // reset colsField
+        colsField.clear();
+        colsField.replaceSelection(String.valueOf(FXGame.getDefaultCols()));
+        // reset delayField
+        delayField.clear();
+        delayField.replaceSelection(String.valueOf(FlowTimer.getDefaultDelay()));
+        // reset flowField
+        flowField.clear();
+        flowField.replaceSelection(String.valueOf(FlowTimer.getDefaultFlowDuration()));
     }
 
     /**
@@ -130,6 +167,14 @@ public class SettingsPane extends GamePane {
      */
     private void returnToMainMenu(final boolean writeback) {
         // TODO
+        if (writeback) {
+            FXGame.setDefaultRows(rowsField.getValue());
+            FXGame.setDefaultCols(rowsField.getValue());
+            FlowTimer.setDefaultDelay(delayField.getValue());
+            FlowTimer.setDefaultFlowDuration(delayField.getValue());
+        }
+        fillValues(); // reset to default
+        SceneManager.getInstance().showPane(MainMenuPane.class);
     }
 
     /**
@@ -150,6 +195,10 @@ public class SettingsPane extends GamePane {
     @NotNull
     private Optional<String> validate() {
         // TODO
-        return null;
+        if (delayField.getValue()<=0) return Optional.of(MSG_BAD_DELAY_NUM);
+        if (rowsField.getValue()<=1) return Optional.of(MSG_BAD_ROW_NUM);
+        if (colsField.getValue()<=1) return Optional.of(MSG_BAD_COL_NUM);
+        if (flowField.getValue()<=0) return Optional.of(MSG_BAD_FLOW_NUM);
+        return Optional.empty(); // validation passed
     }
 }

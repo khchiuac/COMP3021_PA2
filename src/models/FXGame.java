@@ -222,7 +222,12 @@ public class FXGame {
      */
     public boolean hasWon() {
         // TODO
-        return map.checkPath();
+        boolean hasWon = map.checkPath();
+        if (hasWon) {
+            flowTimer.stop();
+            fillAllPipes();
+        }
+        return hasWon;
         // return false;
     }
 
@@ -233,9 +238,12 @@ public class FXGame {
         // TODO
         if (flowTimer.distance() <= 0) {
             return false;
-        } else {
-            return map.hasLost();
         }
+        boolean hasLost = map.hasLost();
+        if (hasLost) {
+            flowTimer.stop();
+        }
+        return hasLost;
         // return false;
     }
 

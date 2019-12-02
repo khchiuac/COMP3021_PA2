@@ -80,7 +80,6 @@ public class SceneManager {
         if (this.stage != null) {
             throw new IllegalStateException("Primary stage is already initialized!");
         }
-
         this.stage = stage;
     }
 
@@ -93,7 +92,6 @@ public class SceneManager {
         if (stage == null) {
             return;
         }
-
         stage.hide();
         stage.setScene(scene);
         stage.show();
@@ -107,10 +105,12 @@ public class SceneManager {
      */
     public void showPane(@NotNull final Class<? extends GamePane> pane) {
         // TODO
-        if (scenes.containsValue(pane)) { // when pane is known
-            showScene(scenes.get(pane));// show the corresponding scene
+        Scene scene = (Scene)scenes.get(pane);
+        if (scene != null) {
+            showScene(scene);
+        } else {
+            throw new IllegalArgumentException("Cannot find scene with GamePane type " + pane.getName());
         }
-        else throw new IllegalArgumentException("pane is unknown");
     }
 
     /**

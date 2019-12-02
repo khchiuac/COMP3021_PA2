@@ -90,8 +90,12 @@ public class LevelManager {
             levelNames.setAll(slist);
             // also set the current level name
             if (levelNames.size()!=0) setLevel(levelNames.get(0)); // only set when there's indeed a level name
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (IOException ex) {
+            levelNames.clear();
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText("Cannot open folder");
+            alert.showAndWait();
         }
     }
 
@@ -118,10 +122,10 @@ public class LevelManager {
      */
     public void setLevel(@Nullable String levelName) {
         // TODO
-        if (levelName!=null) {
-            curLevelNameProperty.setValue(levelName);
+        if (levelName!=null && levelName.isBlank()) {
+            throw new IllegalArgumentException("Invalid level name: " + levelName);
         }
-        else throw new IllegalArgumentException();
+        else curLevelNameProperty.set(levelName);
     }
 
     /**
@@ -141,6 +145,7 @@ public class LevelManager {
     @Nullable
     public String getAndSetNextLevel() {
         // TODO
+        if (curLevelNameProperty.get()==null) return null; // when the currentLevelName doesn't exist
         int index = levelNames.indexOf(curLevelNameProperty.get());
         if (index<levelNames.size()-1) {// "next map" exists
             setLevel(levelNames.get(index+1)); // set the level to the next map

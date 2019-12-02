@@ -38,6 +38,10 @@ public class LevelSelectPane extends GamePane {
     @Override
     void connectComponents() {
         // TODO
+        leftContainer.getChildren().addAll(returnButton, chooseMapDirButton, levelsListView, playButton, playRandom);
+        centerContainer.getChildren().add(levelPreview);
+        this.setLeft(leftContainer);
+        this.setCenter(centerContainer);
     }
 
     /**
@@ -46,6 +50,7 @@ public class LevelSelectPane extends GamePane {
     @Override
     void styleComponents() {
         // TODO
+        playButton.setDisable(true);// disabled the play button at first
     }
 
     /**
@@ -54,6 +59,11 @@ public class LevelSelectPane extends GamePane {
     @Override
     void setCallbacks() {
         // TODO
+        returnButton.setOnAction(e->{SceneManager.getInstance().showPane(MainMenuPane.class);});
+        chooseMapDirButton.setOnAction(e->{promptUserForMapDirectory();});
+        levelsListView.getSelectionModel().selectedItemProperty().addListener(this::onMapSelected); // add listener for changing what's chosen
+        playButton.setOnAction(e->{startGame(false);});
+        playRandom.setOnAction(e->{startGame(true);});
     }
 
     /**
@@ -68,6 +78,25 @@ public class LevelSelectPane extends GamePane {
      */
     private void startGame(final boolean generateRandom) {
         // TODO
+        GameplayPane currentGamePlayPane = SceneManager.getInstance().getPane(GameplayPane.class);
+        if (generateRandom) {
+            LevelManager.getInstance().setLevel(null);
+            currentGamePlayPane.startGame(new FXGame());  // create a game randomly
+            SceneManager.getInstance().showPane(GameplayPane.class);
+        }
+        else {
+            try {
+                LevelManager.getInstance().setLevel(levelsListView.getSelectionModel().getSelectedItem());
+                FXGame currentGame = (new Deserializer(LevelManager.getInstance().getCurrentLevelPath())).parseFXGame(); // create a game from selected level
+                if (currentGame != null) { // can successfully created
+                    currentGamePlayPane.startGame(currentGame);
+                    SceneManager.getInstance().showPane(GameplayPane.class);
+                }
+                else System.out.println("Incorrect map format!");
+            } catch (FileNotFoundException ex) {
+                ex.printStackTrace();
+            }
+        }
     }
 
     /**
@@ -79,6 +108,22 @@ public class LevelSelectPane extends GamePane {
      */
     private void onMapSelected(ObservableValue<? extends String> observable, String oldValue, String newValue) {
         // TODO
+        if (newValue == null || levelsListView.getItems().stream().noneMatch(s -> s.equals(newValue))) {
+            levelPreview.setWidth(0);
+            levelPreview.setHeight(0);
+            return;
+        }
+        LevelManager.getInstance().setLevel(newValue); // set the new levelname
+        try {
+            FXGame currentGame = (new Deserializer(LevelManager.getInstance().getCurrentLevelPath())).parseFXGame(); // create a game from selected level
+            if (currentGame != null) {
+                currentGame.renderMap(levelPreview);
+                playButton.setDisable(false); // can play now
+            }
+            else System.out.println("Incorrect map format!");
+        } catch (FileNotFoundException ex) {
+            ex.printStackTrace();
+        }
     }
 
     /**
@@ -91,6 +136,8 @@ public class LevelSelectPane extends GamePane {
      */
     private void promptUserForMapDirectory() {
         // TODO
+        DirectoryChooser directoryChooser = new DirectoryChooser();
+        if (directoryChooser.showDialog(null)!=null) commitMapDirectoryChange(directoryChooser.showDialog(null));
     }
 
     /**
@@ -100,5 +147,7 @@ public class LevelSelectPane extends GamePane {
      */
     private void commitMapDirectoryChange(File dir) {
         // TODO
+        levelsListView.getSelectionModel().clearSelection(); // clear the selection, back to default
+        LevelManager.getInstance().setMapDirectory(dir.toPath());
     }
 }

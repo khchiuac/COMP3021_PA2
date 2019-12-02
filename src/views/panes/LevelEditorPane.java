@@ -87,5 +87,18 @@ public class LevelEditorPane extends GamePane {
     @Override
     void setCallbacks() {
         // TODO
+        levelEditor.setOnMouseClicked(e->{levelEditor.setTile(selectedCell.getSelectionModel().getSelectedItem(), e.getX(), e.getY());});
+        returnButton.setOnAction(e->{SceneManager.getInstance().showPane(MainMenuPane.class);});
+        newGridButton.setOnAction(e->{levelEditor.changeAttributes(rowField.getValue(), colField.getValue(), delayField.getValue());});
+        delayField.setOnAction(e->{levelEditor.setAmountOfDelay(delayField.getValue());});
+        toggleRotationButton.setOnAction(e->{levelEditor.toggleSourceTileRotation();});
+        loadButton.setOnAction(e->{
+            if (levelEditor.loadFromFile()) { // can load from file, change row, col, delay
+                rowField.setText(String.valueOf(levelEditor.getNumOfRows()));
+                colField.setText(String.valueOf(levelEditor.getNumOfCols()));
+                delayField.setText(String.valueOf(levelEditor.getAmountOfDelay()));
+            }
+        });
+        saveButton.setOnAction(e->{levelEditor.saveToFile();});
     }
 }

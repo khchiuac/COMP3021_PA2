@@ -32,7 +32,6 @@ public class Wall extends Cell {
     public Renderer.CellImage getImageRep() {
         // TODO
         return new Renderer.CellImage(IMAGE, 0);
-        // return null;
     }
 
     @NotNull

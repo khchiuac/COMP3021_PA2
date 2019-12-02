@@ -88,9 +88,9 @@ public class TerminationCell extends Cell {
                 return new Renderer.CellImage(returnedImg, 270);
             case RIGHT:
                 return new Renderer.CellImage(returnedImg, 90);
+            default:
+                throw new IllegalStateException("Invalid pointingTo value!");
         }
-        throw new IllegalStateException("Invalid pointingTo value!");
-        // return null;
     }
 
     @NotNull

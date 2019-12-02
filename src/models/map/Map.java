@@ -438,8 +438,10 @@ public class Map {
      */
     public void fillAll() {
         // TODO
-        int maximumDIstance = rows*cols;
+        fillBeginTile(); // fill the sourceCell
+        int maximumDIstance = rows*cols; // can't have distance more than this
         fillTiles(maximumDIstance);
+        sinkCell.setFilled(); // fill the sinkCell
     }
 
     /**

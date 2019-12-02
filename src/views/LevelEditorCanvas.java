@@ -70,6 +70,9 @@ public class LevelEditorCanvas extends Canvas {
      */
     private void resetMap(int rows, int cols, int delay) {
         // TODO
+        // reset source and sink
+        sourceCell = null;
+        sinkCell = null;
         // get a new Game Property with rows, cols and delay
         gameProp = new GameProperties(rows, cols);
         gameProp.delay = delay;
@@ -126,11 +129,13 @@ public class LevelEditorCanvas extends Canvas {
                 switch(currentType) { // different ways of checking direction
                     case SOURCE:
                         currentDirection = (sourceCell==null)?Direction.UP:sourceCell.pointingTo; // default direction is UP
+                        break;
                     case SINK:
-                        if (i==0) currentDirection = Direction.UP;
-                        else if (i==gameProp.rows-1) currentDirection = Direction.DOWN;
-                        else if (j==0) currentDirection = Direction.LEFT;
-                        else currentDirection = Direction.RIGHT; // j==gameProp.cols-1
+                        if (i==0) currentDirection = Direction.DOWN;
+                        else if (i==gameProp.rows-1) currentDirection = Direction.UP;
+                        else if (j==0) currentDirection = Direction.RIGHT;
+                        else currentDirection = Direction.LEFT; // j==gameProp.cols-1
+                        break;
                 }
                 currentCell = new TerminationCell(new Coordinate(i,j), currentDirection, currentType);
             default:

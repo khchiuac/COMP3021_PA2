@@ -86,7 +86,7 @@ public class FXGame {
      */
     private FXGame(int rows, int cols) {
         // TODO
-        map = new Map(rows, cols);
+        map = new Map(rows+2, cols+2);
         pipeQueue = new PipeQueue();
         flowTimer = new FlowTimer();
         // this(rows, cols, 0, null, null);
@@ -104,7 +104,7 @@ public class FXGame {
     public FXGame(int rows, int cols, int delay, @NotNull Cell[][] cells, @Nullable List<Pipe> pipes) {
         // TODO
         map = new Map(rows, cols, cells);
-        pipeQueue = (pipes!=null)?new PipeQueue(pipes):new PipeQueue();
+        pipeQueue = new PipeQueue(pipes);
         flowTimer = new FlowTimer(delay);
         /*map = null;
         pipeQueue = null;
@@ -209,10 +209,8 @@ public class FXGame {
      */
     public void updateState() {
         // TODO
-        if (flowTimer.distance() == 0) {
+        if (flowTimer.distance() >= 0) {
             map.fillBeginTile();
-            map.fillTiles(flowTimer.distance());
-        } else if (flowTimer.distance() > 0) {
             map.fillTiles(flowTimer.distance());
         }
     }

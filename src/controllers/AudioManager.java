@@ -67,7 +67,7 @@ public class AudioManager {
     private void playFile(final String name) {
         // TODO
         if (isEnabled()) {
-            Media sound = new Media(name+".mp3");
+            Media sound = new Media(ResourceLoader.getResource("assets/audio/" + name + ".mp3"));
             MediaPlayer mediaPlayer = new MediaPlayer(sound); // create a new MediaPlayer object
             soundPool.add(mediaPlayer); // add it to soundPool
             mediaPlayer.play(); // play

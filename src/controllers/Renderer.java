@@ -74,7 +74,7 @@ public class Renderer {
     private static void drawRotatedImage(@NotNull GraphicsContext gc, @NotNull Image image, double angle, double x, double y) {
         // TODO
         gc.save();
-        rotate(gc, angle,x+image.getWidth()/2, y+image.getHeight()/2);
+        rotate(gc, angle,x+image.getWidth()/2.0, y+image.getHeight()/2.0);
         gc.drawImage(image, x, y);
         gc.restore();
     }
@@ -89,7 +89,8 @@ public class Renderer {
         // TODO
         int numRows = map.length; // number of rows
         int numCols = map[0].length; // number of cols
-        canvas = new Canvas(numCols*TILE_SIZE, numRows*TILE_SIZE); // may not be needed
+        canvas.setHeight(numRows*TILE_SIZE);
+        canvas.setWidth(numCols*TILE_SIZE);
         GraphicsContext gc = canvas.getGraphicsContext2D();
         for (int i=0; i<numRows; ++i) {
             for (int j=0; j<numCols; ++j) {
@@ -110,7 +111,8 @@ public class Renderer {
     public static void renderQueue(@NotNull Canvas canvas, @NotNull List<Pipe> pipeQueue) {
         // TODO
         int numPipes = pipeQueue.size();
-        canvas = new Canvas(numPipes*TILE_SIZE, TILE_SIZE); // may not be needed
+        canvas.setWidth(numPipes*TILE_SIZE);// d
+        canvas.setHeight(TILE_SIZE);
         GraphicsContext gc = canvas.getGraphicsContext2D();
         for (int i=0; i<numPipes; ++i) {
             Image currentImage = pipeQueue.get(i).getImageRep().image;

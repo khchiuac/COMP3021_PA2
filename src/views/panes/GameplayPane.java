@@ -89,13 +89,14 @@ public class GameplayPane extends GamePane {
      */
     private void onCanvasClicked(MouseEvent event) {
         // TODO
-        if (game.hasWon() || game.hasLost()) return; // do nothing when the game has ended
+        if (game.hasLost()) return; // do nothing when the game has ended
         int i = (int)(event.getY()/TILE_SIZE); // row-index
         int j = (int)(event.getX()/TILE_SIZE); // col-index
         game.placePipe(i,j);
         if (game.hasWon()) { // has won the game
             AudioManager.getInstance().playSound(AudioManager.SoundRes.WIN);
             Platform.runLater(this::createWinPopup);
+            return;
         } else {
             AudioManager.getInstance().playSound(AudioManager.SoundRes.MOVE);
         }
@@ -112,7 +113,19 @@ public class GameplayPane extends GamePane {
     private void onKeyPressed(KeyEvent event) {
         // TODO
         if (game.hasWon() || game.hasLost()) return; // do nothing when the game has ended
-        /*else*/
+        switch(event.getCode()) {
+            case S: // skip
+                game.skipPipe();
+                game.renderQueue(queueCanvas);
+                break;
+            case U: // undo
+                game.undoStep();
+                game.renderMap(gameplayCanvas);
+                game.renderQueue(queueCanvas);
+                break;
+            default:
+                break;
+        }
     }
 
     /**

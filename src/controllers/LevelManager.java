@@ -85,11 +85,9 @@ public class LevelManager {
      */
     private void loadLevelNamesFromDisk() {
         // TODO
-        try (Stream<Path> stream = Files.walk(mapDirectory, 1, FileVisitOption.FOLLOW_LINKS)) {
-            var slist = stream.map(x->x.toString()).filter(f->f.endsWith(".map")).sorted().collect(Collectors.toList());
+        try (Stream<Path> stream = Files.walk(mapDirectory, 1)) {
+            var slist = stream.map(Path::toString).filter(f->f.endsWith(".map")).sorted().collect(Collectors.toList());
             levelNames.setAll(slist);
-            // also set the current level name
-            if (levelNames.size()!=0) setLevel(levelNames.get(0)); // only set when there's indeed a level name
         } catch (IOException ex) {
             levelNames.clear();
             Alert alert = new Alert(Alert.AlertType.ERROR);
@@ -110,7 +108,7 @@ public class LevelManager {
     @NotNull
     public Path getCurrentLevelPath() {
         // TODO
-        return Paths.get(mapDirectory.toString(), curLevelNameProperty.get()).toAbsolutePath();// full path to the currently selected level = mapDirectory + current file name
+        return mapDirectory.resolve(curLevelNameProperty.get()).normalize();
         // return null;
     }
 
@@ -147,14 +145,13 @@ public class LevelManager {
         // TODO
         if (curLevelNameProperty.get()==null) return null; // when the currentLevelName doesn't exist
         int index = levelNames.indexOf(curLevelNameProperty.get());
-        if (index<levelNames.size()-1) {// "next map" exists
+        if (index>=0 && index<levelNames.size()-1) {// "next map" exists
             setLevel(levelNames.get(index+1)); // set the level to the next map
             return getCurrentLevelProperty().get();
         }
-        else {
-            curLevelNameProperty.set(null);
-            return null;
-        }
+        // no next map
+        curLevelNameProperty.set(null);
+        return null;
     }
 
     @NotNull

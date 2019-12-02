@@ -21,6 +21,7 @@ public class GameplayInfoPane extends BigVBox {
     public GameplayInfoPane(StringProperty levelNameProperty, IntegerProperty timerProperty, IntegerProperty numMovesProperty, IntegerProperty numUndoProperty) {
         // TODO
         bindTo(levelNameProperty, timerProperty, numMovesProperty, numUndoProperty);
+        this.getChildren().addAll(levelNameLabel, timerLabel, numMovesLabel, numUndoLabel);
         /*levelNameLabel.setText(levelNameProperty.get());
         timerLabel.setText(String.valueOf(timerProperty.get()));
         numMovesLabel.setText(String.valueOf(numMovesProperty.get()));
@@ -52,8 +53,8 @@ public class GameplayInfoPane extends BigVBox {
      */
     private void bindTo(StringProperty levelNameProperty, IntegerProperty timerProperty, IntegerProperty numMovesProperty, IntegerProperty numUndoProperty) {
         // TODO
-        levelNameLabel.textProperty().bind(Bindings.createStringBinding(()->String.format("Level: "+levelNameProperty.get())));
-        timerLabel.textProperty().bind(Bindings.createStringBinding(()->String.format("Time: "+String.valueOf(timerProperty.get()))));
+        levelNameLabel.textProperty().bind(Bindings.createStringBinding(()->(levelNameProperty.get()!=null)?String.format("Level: "+levelNameProperty.get()):String.format("Level: <Generated>")));
+        timerLabel.textProperty().bind(Bindings.createStringBinding(()->String.format("Time: "+(String.valueOf(format(timerProperty.get()))))));
         numMovesLabel.textProperty().bind(Bindings.createStringBinding(()->String.format("Moves: "+String.valueOf(numMovesProperty.get()))));
         numUndoLabel.textProperty().bind(Bindings.createStringBinding(()->String.format("Undo Count: "+String.valueOf(numUndoProperty.get()))));
     }

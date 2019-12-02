@@ -105,12 +105,9 @@ public class SceneManager {
      */
     public void showPane(@NotNull final Class<? extends GamePane> pane) {
         // TODO
-        Scene scene = (Scene)scenes.get(pane);
-        if (scene != null) {
-            showScene(scene);
-        } else {
-            throw new IllegalArgumentException("Cannot find scene with GamePane type " + pane.getName());
-        }
+        Scene scene = scenes.get(pane);
+        if (scene != null) showScene(scene);
+        else throw new IllegalArgumentException("Cannot find scene with GamePane type " + pane.getName());
     }
 
     /**

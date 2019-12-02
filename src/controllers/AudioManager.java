@@ -5,6 +5,7 @@ import javafx.scene.media.MediaException;
 import javafx.scene.media.MediaPlayer;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -68,14 +69,16 @@ public class AudioManager {
         // TODO
         if (isEnabled()) {
             Media sound = new Media(ResourceLoader.getResource("assets/audio/" + name + ".mp3"));
-            MediaPlayer mediaPlayer = new MediaPlayer(sound); // create a new MediaPlayer object
-            soundPool.add(mediaPlayer); // add it to soundPool
-            mediaPlayer.play(); // play
-            //soundPool.remove(mediaPlayer);
-            // call back for dispose when finish playing
-            mediaPlayer.setOnEndOfMedia(mediaPlayer::dispose);
-        }
-        else return; // disabled, simply return
+            MediaPlayer mediaPlayer = new MediaPlayer(sound);
+            mediaPlayer.onEndOfMediaProperty().setValue(()->{
+                soundPool.remove(mediaPlayer);
+                Thread thread = new Thread(mediaPlayer::dispose);
+                thread.setDaemon(true); // using a deamon thread
+                thread.start();
+            });
+            soundPool.add(mediaPlayer);
+            mediaPlayer.play();
+        } // else disabled, simply do nothing
     }
 
     /**

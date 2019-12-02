@@ -91,13 +91,12 @@ public class Renderer {
         int numCols = map[0].length; // number of cols
         canvas.setHeight(numRows*TILE_SIZE);
         canvas.setWidth(numCols*TILE_SIZE);
-        GraphicsContext gc = canvas.getGraphicsContext2D();
         for (int i=0; i<numRows; ++i) {
             for (int j=0; j<numCols; ++j) {
                 Image currentImage = map[i][j].getImageRep().image;
                 float currentRotate = map[i][j].getImageRep().rotation;
                 // draw the image with totation
-                drawRotatedImage(gc, currentImage, currentRotate, j*TILE_SIZE, i*TILE_SIZE);
+                drawRotatedImage(canvas.getGraphicsContext2D(), currentImage, currentRotate, j*TILE_SIZE, i*TILE_SIZE);
             }
         }
     }
@@ -111,14 +110,13 @@ public class Renderer {
     public static void renderQueue(@NotNull Canvas canvas, @NotNull List<Pipe> pipeQueue) {
         // TODO
         int numPipes = pipeQueue.size();
-        canvas.setWidth(numPipes*TILE_SIZE);// d
         canvas.setHeight(TILE_SIZE);
-        GraphicsContext gc = canvas.getGraphicsContext2D();
+        canvas.setWidth(numPipes*40);
         for (int i=0; i<numPipes; ++i) {
             Image currentImage = pipeQueue.get(i).getImageRep().image;
             float currentRotate = pipeQueue.get(i).getImageRep().rotation;
             // draw the image with rotation
-            drawRotatedImage(gc, currentImage, currentRotate, i*TILE_SIZE, 0);
+            drawRotatedImage(canvas.getGraphicsContext2D(), currentImage, currentRotate, i*40, 0);
         }
     }
 }

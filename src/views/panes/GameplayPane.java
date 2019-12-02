@@ -206,7 +206,6 @@ public class GameplayPane extends GamePane {
     void startGame(@NotNull FXGame game) {
         // TODO
         if (this.game!=null) endGame(); // when originally some game is played, stop it
-        this.game = game; // reference to the game
         // construct infoPane and add it to topBar
         infoPane = new GameplayInfoPane(LevelManager.getInstance().getCurrentLevelProperty(), ticksElapsed, game.getNumOfSteps(), game.getNumOfUndo());
         topBar.getChildren().add(infoPane);
@@ -223,6 +222,7 @@ public class GameplayPane extends GamePane {
         game.renderMap(gameplayCanvas);
         game.renderQueue(queueCanvas);
         game.startCountdown(); // start the game
+        this.game = game; // reference to the game
     }
 
     /**

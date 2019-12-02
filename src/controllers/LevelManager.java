@@ -120,10 +120,8 @@ public class LevelManager {
      */
     public void setLevel(@Nullable String levelName) {
         // TODO
-        if (levelName!=null && levelName.isBlank()) {
-            throw new IllegalArgumentException("Invalid level name: " + levelName);
-        }
-        else curLevelNameProperty.set(levelName);
+        if (levelName!=null && levelName.isBlank()) throw new IllegalArgumentException("Invalid level name: " + levelName);
+        curLevelNameProperty.set(levelName);
     }
 
     /**
@@ -145,13 +143,9 @@ public class LevelManager {
         // TODO
         if (curLevelNameProperty.get()==null) return null; // when the currentLevelName doesn't exist
         int index = levelNames.indexOf(curLevelNameProperty.get());
-        if (index>=0 && index<levelNames.size()-1) {// "next map" exists
-            setLevel(levelNames.get(index+1)); // set the level to the next map
-            return getCurrentLevelProperty().get();
-        }
-        // no next map
-        curLevelNameProperty.set(null);
-        return null;
+        if (index<0 || index==levelNames.size() - 1) return null;
+        setLevel(levelNames.get(index+1));
+        return curLevelNameProperty.get();
     }
 
     @NotNull

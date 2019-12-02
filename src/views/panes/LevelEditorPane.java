@@ -15,6 +15,8 @@ import views.*;
 
 import java.util.Arrays;
 
+import static models.Config.LIST_CELL_HEIGHT;
+
 /**
  * Pane for the Level Editor.
  */
@@ -60,6 +62,12 @@ public class LevelEditorPane extends GamePane {
     @Override
     void connectComponents() {
         // TODO
+        selectedCell.setItems(cellList);
+        selectedCell.getSelectionModel().select(0); // by default Wall is selected
+        leftContainer.getChildren().addAll(returnButton, rowBox, colBox, newGridButton, delayBox, selectedCell, toggleRotationButton, loadButton, saveButton);
+        centerContainer.getChildren().add(levelEditor);
+        this.setLeft(leftContainer);
+        this.setCenter(centerContainer);
     }
 
     /**
@@ -70,6 +78,7 @@ public class LevelEditorPane extends GamePane {
     @Override
     void styleComponents() {
         // TODO
+        selectedCell.setFixedCellSize(LIST_CELL_HEIGHT);
     }
 
     /**

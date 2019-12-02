@@ -106,6 +106,37 @@ public class LevelEditorCanvas extends Canvas {
      */
     public void setTile(@NotNull CellSelection sel, double x, double y) {
         // TODO
+        Cell currentCell = null;
+        int i = (int) (y/TILE_SIZE); // row-index
+        int j = (int) (x/TILE_SIZE); // col-index
+        if ((i==0 || i==gameProp.rows-1) && (j==0 || j==gameProp.cols-1)) return; // no change on four corners will be allowed
+        switch(sel) {
+            case WALL: // want to set a wall
+                if (i<0 || i>gameProp.rows-1 || j<0 || j>gameProp.cols-1) return; // check whether the coordinate is inside the canvas
+                currentCell = new Wall(new Coordinate(i, j));
+                break;
+            case CELL: // want to set a cell (actually FillableCell with no pipe)
+                if (i<0 || i>gameProp.rows-1 || j<0 || j>gameProp.cols-1) return; // check whether the coordinate is inside the canvas
+                currentCell = new FillableCell(new Coordinate(i, j));
+                break;
+            case TERMINATION_CELL:
+                if (i<0 || i>gameProp.rows-1 || j<0 || j>gameProp.cols-1) return; // check whether the coordinate is inside the canvas
+                TerminationCell.Type currentType = (i==0 || i==gameProp.rows-1 || j==0 || j==gameProp.cols-1)?TerminationCell.Type.SINK:TerminationCell.Type.SOURCE; // determine the type of the terminationcell
+                Direction currentDirection = null;
+                switch(currentType) { // different ways of checking direction
+                    case SOURCE:
+                        currentDirection = (sourceCell==null)?Direction.UP:sourceCell.pointingTo; // default direction is UP
+                    case SINK:
+                        if (i==0) currentDirection = Direction.UP;
+                        else if (i==gameProp.rows-1) currentDirection = Direction.DOWN;
+                        else if (j==0) currentDirection = Direction.LEFT;
+                        else currentDirection = Direction.RIGHT; // j==gameProp.cols-1
+                }
+                currentCell = new TerminationCell(new Coordinate(i,j), currentDirection, currentType);
+            default:
+                break;
+        }
+        setTileByMapCoord(currentCell); // set the cell onto the map
     }
 
     /**
@@ -118,6 +149,24 @@ public class LevelEditorCanvas extends Canvas {
      */
     private void setTileByMapCoord(@NotNull Cell cell) {
         // TODO
+        if (cell instanceof TerminationCell) { // the cell is source or sink
+            switch(((TerminationCell)cell).type) {
+                case SOURCE:
+                    if (sourceCell!=null) return; // already have a source, do nothing
+                    sourceCell = (TerminationCell)cell; // set the sourceCell when don't have one
+                    break;
+                case SINK:
+                    if (sinkCell!=null) return; // already have a sink, do nothing
+                    sinkCell = (TerminationCell)cell; // set the sinkCell when don't have one
+                    break;
+                default: // no use here
+                    break;
+            }
+        }
+        Coordinate currentCoord = cell.coord; // when no special case (more than 1 source/sink) happens
+        gameProp.cells[currentCoord.row][currentCoord.col] = cell;
+        // render the canvas
+        renderCanvas();
     }
 
     /**
@@ -125,6 +174,12 @@ public class LevelEditorCanvas extends Canvas {
      */
     public void toggleSourceTileRotation() {
         // TODO
+        if (sourceCell==null) return; // check whether the source tile exists
+        Direction newDirection = sourceCell.pointingTo.rotateCW(); // get the new direction of the source
+        sourceCell = new TerminationCell(sourceCell.coord, newDirection, sourceCell.type);
+        gameProp.cells[sourceCell.coord.row][sourceCell.coord.col] = sourceCell;
+        // render the canvas
+        renderCanvas();
     }
 
     /**
@@ -136,7 +191,16 @@ public class LevelEditorCanvas extends Canvas {
      */
     public boolean loadFromFile() {
         // TODO
-        return false;
+        // create the Prompt
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Confirm");
+        alert.setHeaderText("Load a map from file?");
+        alert.setContentText("Current map contents will be lost.");
+        alert.getButtonTypes().setAll(ButtonType.CANCEL, ButtonType.OK);
+        alert.showAndWait();
+        if (alert.getResult().equals(ButtonType.CANCEL)) return false; // do nothing hen cancel to load file
+        File file = getTargetLoadFile();
+        return ((file != null) && (loadFromFile(file.toPath()))); // if file is not empty try to load file
     }
 
     /**
@@ -150,7 +214,9 @@ public class LevelEditorCanvas extends Canvas {
     @Nullable
     private File getTargetLoadFile() {
         // TODO
-        return null;
+        FileChooser fc = new FileChooser();
+        fc.setSelectedExtensionFilter(new FileChooser.ExtensionFilter("Map File", Collections.singletonList("*.map")));
+        return fc.showOpenDialog(null);
     }
 
     /**
@@ -164,7 +230,39 @@ public class LevelEditorCanvas extends Canvas {
      */
     private boolean loadFromFile(@NotNull Path path) {
         // TODO
-        return false;
+        // reset 2 Termination cells
+        sourceCell = null;
+        sinkCell = null;
+        try {
+            gameProp = (new Deserializer(path)).parseGameFile(); // get the game property from the file
+            for (int i=0; i<gameProp.rows; ++i) {
+                for (int j=0; j<gameProp.cols; ++j) {
+                    // check only one source
+                    if (gameProp.cells[i][j] instanceof TerminationCell) {
+                        TerminationCell currentTerminationCell = (TerminationCell)gameProp.cells[i][j];
+                        if (i==0 || i==gameProp.rows-1 || j==0 || j==gameProp.cols-1) { // sink
+                            if (this.sinkCell != null) // already have a sink
+                                throw new InvalidMapException("Map contains more than 1 sink!");
+                            this.sinkCell = currentTerminationCell;
+                        }
+                        else { // source
+                            if (this.sourceCell != null)
+                                throw new InvalidMapException("Map contains more than 1 source!");
+                            this.sourceCell = currentTerminationCell;
+                        }
+                    }
+                }
+            }
+            return true;
+        } catch (FileNotFoundException|InvalidMapException fileNotFoundException) { // two kinds of exception possible
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText("Cannot load map from file!");
+            alert.setContentText(fileNotFoundException.getMessage());
+            alert.showAndWait();
+            return false;
+        }
+        //return false;
     }
 
     /**
@@ -172,6 +270,16 @@ public class LevelEditorCanvas extends Canvas {
      */
     public void saveToFile() {
         // TODO
+        if (checkValidity().isPresent()) { // prompt the player when the map is not valid
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText("Map validity check failed!");
+            alert.setContentText(checkValidity().get());
+            alert.showAndWait();
+            return;
+        }
+        File file = getTargetSaveDirectory(); // prompt the directory when valid map
+        if (file != null) exportToFile(file.toPath()); // save the file if directory not null
     }
 
     /**
@@ -185,7 +293,9 @@ public class LevelEditorCanvas extends Canvas {
     @Nullable
     private File getTargetSaveDirectory() {
         // TODO
-        return null;
+        FileChooser fc = new FileChooser();
+        fc.setSelectedExtensionFilter(new FileChooser.ExtensionFilter("Map File", Collections.singletonList("*.map")));
+        return fc.showSaveDialog(null);
     }
 
     /**
@@ -198,6 +308,16 @@ public class LevelEditorCanvas extends Canvas {
      */
     private void exportToFile(@NotNull Path p) {
         // TODO
+        Serializer serializer = new Serializer(p); // create a serializer
+        try {
+            serializer.serializeGameProp(gameProp);
+        } catch (IOException ex) { // show prompt when exception
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText("Cannot save map to file!");
+            alert.setContentText(ex.getMessage());
+            alert.showAndWait();
+        }
     }
 
     /**
@@ -217,7 +337,16 @@ public class LevelEditorCanvas extends Canvas {
      */
     private Optional<String> checkValidity() {
         // TODO
-        return null;
+        // String messageString = "";
+        if (sourceCell==null) return Optional.of(MSG_MISSING_SOURCE); // check whether source cell is present
+        if (sinkCell==null) return Optional.of(MSG_MISSING_SINK); // check whether sink cell is present
+        if (getNumOfRows()<2 || getNumOfCols()<2) return Optional.of(MSG_BAD_DIMS); // check whether map size >= 2*2
+        if (getAmountOfDelay()<1) return Optional.of(MSG_BAD_DELAY); // check whether the flow delay is at least 1
+        Coordinate sourcePointCoord = sourceCell.coord.add(sourceCell.pointingTo.getOffset());
+        if (gameProp.cells[sourcePointCoord.row][sourcePointCoord.col] instanceof Wall) return Optional.of(MSG_SOURCE_TO_WALL); // check whether the source tile is blocked by walls
+        Coordinate sinkPointCoord = sinkCell.coord.add(sinkCell.pointingTo.getOffset());
+        if (gameProp.cells[sinkPointCoord.row][sinkPointCoord.col] instanceof Wall) return Optional.of(MSG_SINK_TO_WALL); // check whether the sink tile is blocked by walls
+        return Optional.empty();
     }
 
     public int getNumOfRows() {

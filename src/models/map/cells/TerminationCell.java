@@ -78,7 +78,7 @@ public class TerminationCell extends Cell {
     @Override
     public Renderer.CellImage getImageRep() {
         // TODO
-        Image returnedImg = isFilled?FILLED_IMG:UNFILLED_IMG;
+        Image returnedImg = isFilled()?FILLED_IMG:UNFILLED_IMG;
         switch (pointingTo) {
             case UP:
                 return new Renderer.CellImage(returnedImg, 0);

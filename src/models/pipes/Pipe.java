@@ -172,8 +172,9 @@ public class Pipe implements MapElement {
                     return new Renderer.CellImage(isFilled?CORNER_FILLED:CORNER_UNFILLED, 180);
                 case "CR": // cross
                     return new Renderer.CellImage(isFilled?CROSS_FILLED:CROSS_UNFILLED, 0);
+                default: // unknown type
+                    throw new IllegalStateException("Unknown pipe type");
             }
-            return null;
         }
     }
 }

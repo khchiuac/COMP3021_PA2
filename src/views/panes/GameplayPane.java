@@ -96,7 +96,6 @@ public class GameplayPane extends GamePane {
         if (game.hasWon()) { // has won the game
             AudioManager.getInstance().playSound(AudioManager.SoundRes.WIN);
             Platform.runLater(this::createWinPopup);
-            return;
         } else {
             AudioManager.getInstance().playSound(AudioManager.SoundRes.MOVE);
         }

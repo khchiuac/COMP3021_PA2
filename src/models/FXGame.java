@@ -151,8 +151,8 @@ public class FXGame {
     public void placePipe(int row, int col) {
         // TODO
         Pipe p = pipeQueue.peek();
-        var coord = new Coordinate(row, col - 'A' + 1);
-        var result = map.tryPlacePipe(coord, p);
+        Coordinate coord = new Coordinate(row, col);
+        boolean result = map.tryPlacePipe(coord, p);
         if (result) {
             pipeQueue.consume();
             cellStack.push(new FillableCell(coord, p));
@@ -174,7 +174,7 @@ public class FXGame {
      */
     public void undoStep() {
         // TODO
-        var undoCell = cellStack.pop();
+        FillableCell undoCell = cellStack.pop();
         if (undoCell != null) {
             if (undoCell.getPipe().map(Pipe::getFilled).orElse(false)) {
                 cellStack.push(undoCell);
@@ -223,10 +223,9 @@ public class FXGame {
         boolean hasWon = map.checkPath();
         if (hasWon) {
             flowTimer.stop();
-            fillAllPipes();
+            fillAllPipes(); // fill all the pipes
         }
         return hasWon;
-        // return false;
     }
 
     /**
@@ -242,7 +241,6 @@ public class FXGame {
             flowTimer.stop();
         }
         return hasLost;
-        // return false;
     }
 
     /**

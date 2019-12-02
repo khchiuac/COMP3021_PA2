@@ -22,10 +22,6 @@ public class GameplayInfoPane extends BigVBox {
         // TODO
         bindTo(levelNameProperty, timerProperty, numMovesProperty, numUndoProperty);
         this.getChildren().addAll(levelNameLabel, timerLabel, numMovesLabel, numUndoLabel);
-        /*levelNameLabel.setText(levelNameProperty.get());
-        timerLabel.setText(String.valueOf(timerProperty.get()));
-        numMovesLabel.setText(String.valueOf(numMovesProperty.get()));
-        numUndoLabel.setText(String.valueOf(numUndoProperty.get()));*/
     }
 
     /**

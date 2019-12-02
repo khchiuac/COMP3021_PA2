@@ -70,9 +70,6 @@ public class LevelEditorCanvas extends Canvas {
      */
     private void resetMap(int rows, int cols, int delay) {
         // TODO
-        // reset source and sink
-        sourceCell = null;
-        sinkCell = null;
         // get a new Game Property with rows, cols and delay
         gameProp = new GameProperties(rows, cols);
         gameProp.delay = delay;
@@ -157,11 +154,9 @@ public class LevelEditorCanvas extends Canvas {
         if (cell instanceof TerminationCell) { // the cell is source or sink
             switch(((TerminationCell)cell).type) {
                 case SOURCE:
-                    if (sourceCell!=null) return; // already have a source, do nothing
                     sourceCell = (TerminationCell)cell; // set the sourceCell when don't have one
                     break;
                 case SINK:
-                    if (sinkCell!=null) return; // already have a sink, do nothing
                     sinkCell = (TerminationCell)cell; // set the sinkCell when don't have one
                     break;
                 default: // no use here
@@ -258,6 +253,8 @@ public class LevelEditorCanvas extends Canvas {
                     }
                 }
             }
+            // render the canvas
+            renderCanvas();
             return true;
         } catch (FileNotFoundException|InvalidMapException fileNotFoundException) { // two kinds of exception possible
             Alert alert = new Alert(Alert.AlertType.ERROR);

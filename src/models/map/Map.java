@@ -267,6 +267,7 @@ public class Map {
                     direction = Direction.RIGHT;
                 }
             }
+            //direction = direction.getOpposite();
 
             var adjacentCell = coord.add(direction.getOpposite().getOffset());
             if (adjacentCell.equals(sourceCell.coord)) {

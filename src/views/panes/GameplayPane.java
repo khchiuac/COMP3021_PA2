@@ -210,6 +210,12 @@ public class GameplayPane extends GamePane {
         topBar.getChildren().add(infoPane);
         HBox.setHgrow(infoPane, Priority.ALWAYS);
         game.addOnTickHandler(()->Platform.runLater(()->ticksElapsed.set(ticksElapsed.get() + 1))); // add tick handler for adding ticksElapsed for every stage
+        game.addOnTickHandler(()->Platform.runLater(()->{ // update binded value of infoPane
+            topBar.getChildren().remove(infoPane);
+            infoPane = new GameplayInfoPane(LevelManager.getInstance().getCurrentLevelProperty(), ticksElapsed, game.getNumOfSteps(), game.getNumOfUndo());
+            topBar.getChildren().add(infoPane);
+            HBox.setHgrow(infoPane, Priority.ALWAYS);
+        }));
         game.addOnFlowHandler(() -> { // add flow handler
             game.updateState();
             game.renderMap(gameplayCanvas);

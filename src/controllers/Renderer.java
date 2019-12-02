@@ -109,7 +109,7 @@ public class Renderer {
      */
     public static void renderQueue(@NotNull Canvas canvas, @NotNull List<Pipe> pipeQueue) {
         // TODO
-        int numPipes = pipeQueue.size();
+        int numPipes = Math.min(pipeQueue.size(), 5);
         canvas.setHeight(TILE_SIZE);
         canvas.setWidth(numPipes*40);
         for (int i=0; i<numPipes; ++i) {

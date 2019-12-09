@@ -169,9 +169,9 @@ public class SettingsPane extends GamePane {
         // TODO
         if (writeback) {
             FXGame.setDefaultRows(rowsField.getValue());
-            FXGame.setDefaultCols(rowsField.getValue());
+            FXGame.setDefaultCols(colsField.getValue());
             FlowTimer.setDefaultDelay(delayField.getValue());
-            FlowTimer.setDefaultFlowDuration(delayField.getValue());
+            FlowTimer.setDefaultFlowDuration(flowField.getValue());
         }
         fillValues(); // reset to default
         SceneManager.getInstance().showPane(MainMenuPane.class);

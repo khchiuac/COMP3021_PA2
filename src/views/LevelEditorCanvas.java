@@ -70,6 +70,9 @@ public class LevelEditorCanvas extends Canvas {
      */
     private void resetMap(int rows, int cols, int delay) {
         // TODO
+        // reset source and sink cell
+        sourceCell = null;
+        sinkCell = null;
         // get a new Game Property with rows, cols and delay
         gameProp = new GameProperties(rows, cols);
         gameProp.delay = delay;
@@ -164,6 +167,18 @@ public class LevelEditorCanvas extends Canvas {
             }
         }
         Coordinate currentCoord = cell.coord; // when no special case (more than 1 source/sink) happens
+        if (gameProp.cells[currentCoord.row][currentCoord.col] instanceof TerminationCell && !(cell instanceof TerminationCell)) { // reset either sourceCell or sinkCell
+            switch(((TerminationCell)gameProp.cells[currentCoord.row][currentCoord.col]).type) {
+                case SOURCE:
+                    sourceCell = null;
+                    break;
+                case SINK:
+                    sinkCell = null;
+                    break;
+                default: // no use here
+                    break;
+            }
+        }
         gameProp.cells[currentCoord.row][currentCoord.col] = cell;
         // render the canvas
         renderCanvas();
